@@ -38,9 +38,9 @@ C83C 58D4 F446 BB20 24E4  2CA1 DEC6 6000 6BED 76F6
 The private key must never be committed. Rotate the key before its 2029-07-25
 expiration and publish both old and new public keys during the transition.
 
-Tags containing a prerelease suffix publish to the `preview` APT/RPM channel.
+When all five package secrets are configured, tags containing a prerelease suffix publish to the `preview` APT/RPM channel.
 Stable semantic-version tags publish to `stable`. Repository publishing is
-serialized in GitHub Actions to prevent concurrent metadata updates.
+serialized in GitHub Actions to prevent concurrent metadata updates. Without those secrets, the release workflow publishes GitHub assets and warns that signed package publication is still pending.
 
 To republish an existing GitHub release, run **Publish package repositories** and
 provide its tag and intended channel. This is also the bootstrap path for releases

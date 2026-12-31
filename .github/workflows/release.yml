@@ -33,7 +33,24 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
+      - name: Save the generated Homebrew cask for prerelease publication
+        if: contains(github.ref_name, '-')
+        uses: actions/upload-artifact@v4
+        with:
+          name: homebrew-cask
+          path: dist/homebrew/Casks/wipeme.rb
+          if-no-files-found: error
+      - name: Check package publishing configuration
+        id: packages
+        env:
+          CONFIGURED: ${{ secrets.PACKAGES_GPG_PRIVATE_KEY != '' && secrets.CF_R2_ACCOUNT_ID != '' && secrets.CF_R2_ACCESS_KEY_ID != '' && secrets.CF_R2_SECRET_ACCESS_KEY != '' && secrets.CF_R2_BUCKET != '' }}
+        run: |
+          echo "configured=$CONFIGURED" >> "$GITHUB_OUTPUT"
+          if [[ "$CONFIGURED" != true ]]; then
+            echo "::warning::APT and RPM publication requires the separate signing workflow. GitHub assets are available."
+          fi
       - name: Install repository tooling
+        if: steps.packages.outputs.configured == 'true'
         run: |
           sudo apt-get update
           sudo apt-get install --yes \
@@ -43,12 +60,14 @@ jobs:
             gnupg \
             rpm
       - name: Import package signing key
+        if: steps.packages.outputs.configured == 'true'
         env:
           PACKAGES_GPG_PRIVATE_KEY: ${{ secrets.PACKAGES_GPG_PRIVATE_KEY }}
         run: |
           test -n "$PACKAGES_GPG_PRIVATE_KEY"
           printf '%s' "$PACKAGES_GPG_PRIVATE_KEY" | gpg --batch --import
       - name: Select package channel
+        if: steps.packages.outputs.configured == 'true'
         id: package-channel
         env:
           RELEASE_TAG: ${{ github.ref_name }}
@@ -59,6 +78,7 @@ jobs:
             echo "channel=stable" >>"$GITHUB_OUTPUT"
           fi
       - name: Publish package repositories
+        if: steps.packages.outputs.configured == 'true'
         env:
           CF_R2_ACCOUNT_ID: ${{ secrets.CF_R2_ACCOUNT_ID }}
           CF_R2_ACCESS_KEY_ID: ${{ secrets.CF_R2_ACCESS_KEY_ID }}

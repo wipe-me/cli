@@ -65,7 +65,7 @@ homebrew_casks:
     directory: Casks
     skip_upload: auto
     repository:
-      owner: wipeme
+      owner: wipe-me
       name: homebrew-tap
       branch: main
       token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"

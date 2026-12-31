@@ -2,8 +2,8 @@
 
 The canonical protocol specification is maintained by the reusable Wipe.me SDK:
 
-- [Unified encrypted envelope v1](https://github.com/wipeme/sdk/blob/main/specification/protocol-v1.md)
-- [Cross-language v1 fixtures](https://github.com/wipeme/sdk/tree/main/fixtures/v1)
+- [Unified encrypted envelope v1](https://github.com/wipe-me/sdk/blob/main/specification/protocol-v1.md)
+- [Cross-language v1 fixtures](https://github.com/wipe-me/sdk/tree/main/fixtures/v1)
 - [Go SDK package](https://pkg.go.dev/wipe.me/sdk/go/wipeme)
 
 The CLI imports `wipe.me/sdk/go/wipeme` for Base58 capabilities,

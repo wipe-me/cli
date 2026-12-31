@@ -9,7 +9,7 @@ The central contract lives in the web/backend workspace:
 - `openapi/wipe-api.v1.yaml`
 
 The cryptographic contract and cross-language fixtures live in the public
-[Wipe.me SDK](https://github.com/wipeme/sdk), under `specification/` and
+[Wipe.me SDK](https://github.com/wipe-me/sdk), under `specification/` and
 `fixtures/v1/`. The CLI consumes its versioned Go package instead of maintaining
 its own protocol or HTTP client implementation.
 

@@ -52,11 +52,11 @@ channel; the other channel and the public keys are not changed.
 
 ## Homebrew tap setup
 
-The public tap lives at `wipeme/homebrew-tap`. Stable releases publish the cask
+The public tap lives at `wipe-me/homebrew-tap`. Stable releases publish the cask
 automatically when the `cli` repository has an Actions secret named
 `HOMEBREW_TAP_GITHUB_TOKEN`. Use a fine-grained GitHub token with:
 
-- repository access limited to `wipeme/homebrew-tap`
+- repository access limited to `wipe-me/homebrew-tap`
 - `Contents: Read and write`
 
 GoReleaser intentionally skips automatic tap publication for prerelease tags such
@@ -82,7 +82,7 @@ as `v0.4.0-alpha.1`. Publish the generated `dist/homebrew/Casks/wipeme.rb` to
 8. Confirm the APT/RPM repository publication step completed and verify
    `apt-cache policy wipeme` or `dnf info wipeme`.
 9. For a prerelease, publish the generated cask to the tap manually and test
-   `brew install --cask wipeme/tap/wipeme`.
+   `brew install --cask wipe-me/tap/wipeme`.
 
 Do not move or recreate a published tag. Fix release failures with a new prerelease
 version unless the failed tag never produced public artifacts.

@@ -452,7 +452,7 @@ and pipelines remain clean.
 Install the macOS binary from the official Wipe.me tap:
 
 ```sh
-brew install --cask wipeme/tap/wipeme
+brew install --cask wipe-me/tap/wipeme
 ```
 
 ### Debian and Ubuntu
@@ -496,7 +496,7 @@ repository.
 
 Prebuilt macOS and Linux archives, SHA-256 checksums, `.deb` packages, and `.rpm`
 packages are attached to tagged
-[GitHub releases](https://github.com/wipeme/cli/releases). You can build the next
+[GitHub releases](https://github.com/wipe-me/cli/releases). You can build the next
 prerelease from `main` with Go 1.25 or newer:
 
 ```sh
@@ -524,8 +524,8 @@ Manual:    https://wipe.me/aBc1-dEf2
 - AES-256-GCM encrypts the manifest and independently authenticates attachment chunks (512 KiB by default)
 - Filenames, messages, MIME types, media classification, dimensions, and sizes are encrypted
 
-The reusable [Wipe.me SDK](https://github.com/wipeme/sdk) owns the cryptographic
-implementation and canonical [protocol v1 specification](https://github.com/wipeme/sdk/blob/main/specification/protocol-v1.md).
+The reusable [Wipe.me SDK](https://github.com/wipe-me/sdk) owns the cryptographic
+implementation and canonical [protocol v1 specification](https://github.com/wipe-me/sdk/blob/main/specification/protocol-v1.md).
 The CLI adds terminal input, local media inspection, receipts, and output behavior
 on top of the Go SDK. Backend integration notes are in
 [docs/backend-v1-handoff.md](docs/backend-v1-handoff.md).

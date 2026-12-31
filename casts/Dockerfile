@@ -1,7 +1,7 @@
 FROM homebrew/brew:latest
 
 RUN brew install asciinema agg \
-    && brew install --cask wipeme/tap/wipeme
+    && brew install --cask wipe-me/tap/wipeme
 
 WORKDIR /casts
 

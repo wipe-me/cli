@@ -1,0 +1,85 @@
+name: Publish package repositories
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing GitHub release tag to publish
+        required: true
+        type: string
+      channel:
+        description: Package repository channel
+        required: true
+        default: preview
+        type: choice
+        options:
+          - preview
+          - stable
+
+permissions:
+  contents: read
+
+concurrency:
+  group: package-repositories
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download release packages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          test "$RELEASE_TAG" = v0.4.0-alpha.1
+          test "${{ inputs.channel }}" = preview
+          mkdir -p dist
+          gh release download "$RELEASE_TAG" \
+            --repo wipeme/cli \
+            --dir dist \
+            --pattern '*.deb' \
+            --pattern '*.rpm'
+
+          cd dist
+          test "$(ls -1 | wc -l)" = 4
+          sha256sum -c --strict <<'SUMS'
+          6582eef7239f174d3d8d17117fb38f5b94df5574154bde332256e970559171ac  wipeme_0.4.0-alpha.1_linux_amd64.deb
+          e9a9889c752d035009053f7452586c2d4c77f16af0cbb99e2f03f2b6e96c54d4  wipeme_0.4.0-alpha.1_linux_amd64.rpm
+          ccc31afb045f39e11cf7d83c25942bfa1b6ed6ff8d3446629a7929141aa3f360  wipeme_0.4.0-alpha.1_linux_arm64.deb
+          3e621f4858e3866a4a7ef5ef5a0c1619c15a5d2a8045e27e9bf4d7c54318aa2e  wipeme_0.4.0-alpha.1_linux_arm64.rpm
+          SUMS
+
+      - name: Install repository tooling
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes \
+            apt-utils \
+            createrepo-c \
+            dpkg-dev \
+            gnupg \
+            rpm
+
+      - name: Import package signing key
+        env:
+          PACKAGES_GPG_PRIVATE_KEY: ${{ secrets.PACKAGES_GPG_PRIVATE_KEY }}
+        run: |
+          test -n "$PACKAGES_GPG_PRIVATE_KEY"
+          printf '%s' "$PACKAGES_GPG_PRIVATE_KEY" | gpg --batch --import
+
+          gpg --batch --list-secret-keys C83C58D4F446BB2024E42CA1DEC660006BED76F6 >/dev/null
+
+      - name: Publish package repositories
+        env:
+          CF_R2_ACCOUNT_ID: ${{ secrets.CF_R2_ACCOUNT_ID }}
+          CF_R2_ACCESS_KEY_ID: ${{ secrets.CF_R2_ACCESS_KEY_ID }}
+          CF_R2_SECRET_ACCESS_KEY: ${{ secrets.CF_R2_SECRET_ACCESS_KEY }}
+          CF_R2_BUCKET: ${{ secrets.CF_R2_BUCKET }}
+        run: |
+          scripts/sync-package-repositories.sh \
+            dist \
+            "${{ inputs.channel }}" \
+            "$RUNNER_TEMP/wipeme-packages"

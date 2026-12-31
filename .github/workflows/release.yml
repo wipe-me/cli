@@ -1,0 +1,71 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: package-repositories
+  cancel-in-progress: false
+
+jobs:
+  goreleaser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.25.x"
+          cache: true
+      - name: Test
+        run: go test ./...
+      - uses: goreleaser/goreleaser-action@v7
+        with:
+          distribution: goreleaser
+          version: "~> v2"
+          args: release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
+      - name: Install repository tooling
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes \
+            apt-utils \
+            createrepo-c \
+            dpkg-dev \
+            gnupg \
+            rpm
+      - name: Import package signing key
+        env:
+          PACKAGES_GPG_PRIVATE_KEY: ${{ secrets.PACKAGES_GPG_PRIVATE_KEY }}
+        run: |
+          test -n "$PACKAGES_GPG_PRIVATE_KEY"
+          printf '%s' "$PACKAGES_GPG_PRIVATE_KEY" | gpg --batch --import
+      - name: Select package channel
+        id: package-channel
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          if [[ "$RELEASE_TAG" == *-* ]]; then
+            echo "channel=preview" >>"$GITHUB_OUTPUT"
+          else
+            echo "channel=stable" >>"$GITHUB_OUTPUT"
+          fi
+      - name: Publish package repositories
+        env:
+          CF_R2_ACCOUNT_ID: ${{ secrets.CF_R2_ACCOUNT_ID }}
+          CF_R2_ACCESS_KEY_ID: ${{ secrets.CF_R2_ACCESS_KEY_ID }}
+          CF_R2_SECRET_ACCESS_KEY: ${{ secrets.CF_R2_SECRET_ACCESS_KEY }}
+          CF_R2_BUCKET: ${{ secrets.CF_R2_BUCKET }}
+        run: |
+          scripts/sync-package-repositories.sh \
+            dist \
+            "${{ steps.package-channel.outputs.channel }}" \
+            "$RUNNER_TEMP/wipeme-packages"
